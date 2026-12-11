@@ -1,0 +1,84 @@
+{
+  "name": "log_rider_outcome",
+  "tool_type": "function",
+  "description": "Save the outcome of this call to SwiftDrop's onboarding tracker. Call exactly once, near the end of every call, after the outcome is clear and before saying goodbye.",
+  "http_method": "POST",
+  "timeout_seconds": 9,
+  "response_mode": "json",
+  "parameters_schema": {
+    "type": "object",
+    "properties": {
+      "rider_id": {
+        "type": "string",
+        "description": "The rider ID from the rider details."
+      },
+      "rider_name": {
+        "type": "string",
+        "description": "The rider's name."
+      },
+      "outcome": {
+        "type": "string",
+        "enum": [
+          "inspection_booked",
+          "will_complete_later",
+          "callback_requested",
+          "already_registered",
+          "not_interested",
+          "existing_account_issue",
+          "escalated_sensitive",
+          "wrong_number"
+        ],
+        "description": "The main result of the call."
+      },
+      "inspection_slot": {
+        "type": "string",
+        "enum": ["Monday 10 AM", "Wednesday 2 PM", "Friday 11 AM", "none"],
+        "description": "The booked inspection session, or none."
+      },
+      "documents_missing": {
+        "type": "string",
+        "description": "Documents the rider still has to upload, e.g. 'NIN slip'. Empty if none."
+      },
+      "documents_status": {
+        "type": "string",
+        "enum": ["all_uploaded", "will_upload", "needs_help", "unknown"],
+        "description": "Where the rider stands on uploading documents."
+      },
+      "plan_interest": {
+        "type": "string",
+        "enum": ["Flex Pass", "Pro Fleet", "undecided"],
+        "description": "Which plan the rider is leaning towards."
+      },
+      "preferred_language": {
+        "type": "string",
+        "enum": ["English", "Pidgin"],
+        "description": "Language the rider was most comfortable in."
+      },
+      "questions_asked": {
+        "type": "string",
+        "description": "Short list of the rider's questions, marking any you could not answer."
+      },
+      "follow_up_needed": {
+        "type": "boolean",
+        "description": "True if a human from operations must contact the rider."
+      },
+      "follow_up_reason": {
+        "type": "string",
+        "description": "Why ops must follow up and what about. Empty if no follow-up."
+      },
+      "notes": {
+        "type": "string",
+        "description": "One or two sentences ops should know, e.g. availability or concerns."
+      }
+    },
+    "required": [
+      "rider_id",
+      "rider_name",
+      "outcome",
+      "inspection_slot",
+      "documents_status",
+      "preferred_language",
+      "follow_up_needed"
+    ]
+  }
+}

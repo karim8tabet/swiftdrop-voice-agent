@@ -1,0 +1,20 @@
+{
+  "ready": {
+    "rider_id": "SD-LAG-0142",
+    "rider_name": "Chinedu Okafor",
+    "registration_step": "all documents uploaded, inspection not booked",
+    "documents_missing": "none"
+  },
+  "questions": {
+    "rider_id": "SD-LAG-0377",
+    "rider_name": "Aisha Bello",
+    "registration_step": "account created, documents not uploaded",
+    "documents_missing": "NIN slip"
+  },
+  "sensitive": {
+    "rider_id": "SD-LAG-0519",
+    "rider_name": "Emeka Nwosu",
+    "registration_step": "account created, documents not uploaded",
+    "documents_missing": "NIN slip and driving licence"
+  }
+}

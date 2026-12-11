@@ -1,0 +1,41 @@
+{
+  "name": "SwiftDrop Rider Onboarding (Tolu)",
+  "voice_id": "96b20f06-536a-55ef-82c3-4882b6547858",
+  "language": "english",
+  "llm_model": "claude-sonnet-4-6",
+  "temperature": 0.3,
+  "max_duration_seconds": 420,
+  "silence_timeout_seconds": 20,
+  "interruption_enabled": true,
+  "end_call_enabled": true,
+  "script_adherence": "medium",
+  "focus_guardrail_enabled": true,
+  "content_guardrail_enabled": true,
+  "crisis_guardrail_enabled": true,
+  "custom_guardrails": [
+    {
+      "name": "no_sensitive_ids",
+      "prompt": "Never ask for, accept, repeat or store NIN numbers, driving licence numbers, BVN, bank account details, passwords or OTPs. If the rider starts reading one out, politely stop them and explain documents are uploaded in the app.",
+      "is_enabled": true
+    },
+    {
+      "name": "no_invented_promises",
+      "prompt": "Never state naira amounts, commission rates, insurance pay-outs, guaranteed earnings or guaranteed approval. Offer an operations team follow-up instead.",
+      "is_enabled": true
+    },
+    {
+      "name": "only_real_slots",
+      "prompt": "Only book inspections for Monday 10 AM, Wednesday 2 PM or Friday 11 AM at the Yaba office. Never offer or confirm any other day or time.",
+      "is_enabled": true
+    }
+  ],
+  "transcription_enabled": true,
+  "recording_enabled": true,
+  "public_access": false,
+  "dynamic_variables": {
+    "rider_id": "SD-TEST-000",
+    "rider_name": "there",
+    "registration_step": "account created, documents not uploaded",
+    "documents_missing": "NIN slip and driving licence"
+  }
+}

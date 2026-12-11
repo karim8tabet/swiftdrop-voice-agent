@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SwiftDrop onboarding agent: test call</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 560px; margin: 48px auto; padding: 0 16px; color: #1a1a1a; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  p.sub { color: #666; margin-top: 0; }
+  label { display: block; margin: 24px 0 8px; font-weight: 600; }
+  select, button { font-size: 16px; padding: 10px 14px; border-radius: 8px; border: 1px solid #ccc; }
+  select { width: 100%; }
+  button { margin-top: 16px; margin-right: 8px; cursor: pointer; }
+  #start { background: #0b6b3a; color: #fff; border-color: #0b6b3a; }
+  button:disabled { opacity: .4; cursor: default; }
+  pre { background: #f4f4f4; padding: 12px; border-radius: 8px; white-space: pre-wrap; font-size: 13px; }
+  #status { margin-top: 20px; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>SwiftDrop rider onboarding: test call</h1>
+<p class="sub">Simulates the outbound call. Pick a fictional rider, then start the call and speak as that rider.</p>
+
+<label for="rider">Rider</label>
+<select id="rider"></select>
+<pre id="details"></pre>
+
+<button id="start">Start call</button>
+<button id="stop" disabled>End call</button>
+<div id="status">Idle</div>
+<audio id="audio" autoplay></audio>
+
+<script>
+const riderSelect = document.getElementById("rider");
+const details = document.getElementById("details");
+const statusEl = document.getElementById("status");
+const startBtn = document.getElementById("start");
+const stopBtn = document.getElementById("stop");
+let riders = {}, pc = null, mic = null, sessionId = null, pinger = null;
+
+const setStatus = (text) => { statusEl.textContent = text; };
+
+async function post(path, body) {
+  const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(`${path} ${res.status}: ${JSON.stringify(data)}`);
+  return data;
+}
+
+async function loadRiders() {
+  riders = await (await fetch("/riders")).json();
+  for (const key of Object.keys(riders)) {
+    const opt = document.createElement("option");
+    opt.value = key;
+    opt.textContent = `${key}: ${riders[key].rider_name}`;
+    riderSelect.appendChild(opt);
+  }
+  showDetails();
+}
+function showDetails() { details.textContent = JSON.stringify(riders[riderSelect.value], null, 2); }
+riderSelect.onchange = showDetails;
+
+function iceDone(peer) {
+  if (peer.iceGatheringState === "complete") return Promise.resolve();
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, 10000);
+    peer.addEventListener("icegatheringstatechange", () => {
+      if (peer.iceGatheringState === "complete") { clearTimeout(timer); resolve(); }
+    });
+  });
+}
+
+async function startCall() {
+  startBtn.disabled = true;
+  riderSelect.disabled = true;
+  try {
+    setStatus("Connecting...");
+    const session = await post("/session", { rider: riderSelect.value });
+    sessionId = session.session_id;
+
+    pc = new RTCPeerConnection(session.ice_config || {});
+    pc.ontrack = (e) => { document.getElementById("audio").srcObject = e.streams[0]; };
+    pc.onconnectionstatechange = () => {
+      setStatus(`Call ${pc.connectionState}`);
+      if (["failed", "closed", "disconnected"].includes(pc.connectionState)) cleanup();
+    };
+    const channel = pc.createDataChannel("aethex-app");
+    channel.onopen = () => { pinger = setInterval(() => channel.readyState === "open" && channel.send("ping:" + Date.now()), 1000); };
+
+    mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+    mic.getTracks().forEach((t) => pc.addTrack(t, mic));
+
+    await pc.setLocalDescription(await pc.createOffer());
+    await iceDone(pc);
+    const answer = await post(`/session/${sessionId}/offer`, { sdp: pc.localDescription.sdp, type: pc.localDescription.type });
+    await pc.setRemoteDescription({ sdp: answer.sdp, type: answer.type });
+
+    stopBtn.disabled = false;
+    setStatus(`Connected. Session ${sessionId}`);
+  } catch (err) {
+    setStatus("Error: " + err.message);
+    cleanup();
+  }
+}
+
+async function stopCall() {
+  if (sessionId) { try { await post(`/session/${sessionId}/end`); } catch (e) { console.warn(e); } }
+  cleanup();
+  setStatus(`Call ended. Session ${sessionId}`);
+}
+
+function cleanup() {
+  clearInterval(pinger);
+  if (mic) mic.getTracks().forEach((t) => t.stop());
+  if (pc && pc.connectionState !== "closed") pc.close();
+  pc = null; mic = null;
+  startBtn.disabled = false;
+  riderSelect.disabled = false;
+  stopBtn.disabled = true;
+}
+
+startBtn.onclick = startCall;
+stopBtn.onclick = stopCall;
+loadRiders();
+</script>
+</body>
+</html>
