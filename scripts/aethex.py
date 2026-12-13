@@ -9,7 +9,7 @@ Usage (from the repo root):
   python scripts/aethex.py transcript <id>     print one conversation transcript
   python scripts/aethex.py serve               browser test page on http://localhost:5000
 
-Settings come from .env: AETHEX_API_KEY, AGENT_ID, TRACKER_URL (the Apps Script web app URL).
+Settings come from .env: AETHEX_API_KEY, AGENT_ID, TRACKER_URL (the Vercel forwarder URL), TRACKER_TOKEN.
 """
 
 import json
@@ -98,6 +98,7 @@ def deploy():
 
     tool = json.loads(TOOL_FILE.read_text(encoding="utf-8"))
     tool["endpoint_url"] = need("TRACKER_URL") + "?type=outcome"
+    tool["headers"] = {"X-Tracker-Token": need("TRACKER_TOKEN")}
     for existing in as_list(call_or_die("GET", f"/agents/{agent_id}/tools")) or []:
         if existing.get("name") == tool["name"]:
             call_or_die("DELETE", f"/agents/{agent_id}/tools/{existing['id']}")
