@@ -31,6 +31,10 @@ export async function POST(request) {
     (type === "call_ended" && validSignature(request.headers.get("x-aethex-signature"), rawBody));
   if (!allowed) return Response.json({ status: "error", error: "unauthorized" }, { status: 401 });
 
+  // The webhook URL also receives other events (e.g. recording.ready). Only call.ended goes to the Call log.
+  const event = request.headers.get("x-aethex-event");
+  if (type === "call_ended" && event && event !== "call.ended") return Response.json({ status: "ignored", event });
+
   const upstream = await fetch(`${APPS_SCRIPT_URL}?type=${type}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
