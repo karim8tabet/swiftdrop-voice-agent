@@ -16,5 +16,23 @@
     "rider_name": "Emeka Nwosu",
     "registration_step": "account created, documents not uploaded",
     "documents_missing": "NIN slip and driving licence"
+  },
+  "account_issue": {
+    "rider_id": "SD-LAG-0623",
+    "rider_name": "Tunde Bakare",
+    "registration_step": "account created, documents not uploaded",
+    "documents_missing": "driving licence"
+  },
+  "not_interested": {
+    "rider_id": "SD-LAG-0748",
+    "rider_name": "Grace Eze",
+    "registration_step": "account created, documents not uploaded",
+    "documents_missing": "NIN slip and driving licence"
+  },
+  "pidgin": {
+    "rider_id": "SD-LAG-0891",
+    "rider_name": "Musa Ibrahim",
+    "registration_step": "account created, documents not uploaded",
+    "documents_missing": "driving licence"
   }
 }
