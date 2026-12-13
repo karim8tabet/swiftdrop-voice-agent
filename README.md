@@ -29,7 +29,7 @@ Browser test page ──WebRTC──▶ Aethex agent "Tolu" (Nigerian English vo
 ```
 
 - **During the call:** the agent fills in a structured form: outcome, inspection slot, missing documents, plan interest, language, questions, and whether a human must follow up and why. The script updates that rider's row and writes a plain next step for ops, for example "URGENT: ops lead to contact rider today".
-- **After every call:** Aethex sends the transcript, duration and status, which go into `Call log`. This catches any call where the agent never logged an outcome.
+- **After every call:** Aethex sends the transcript, duration and status, which go into `Call log`. The script also checks whether the agent saved an outcome for that call, and marks the row `outcome_saved = NO, review transcript` if not. A missed save is flagged for ops instead of disappearing.
 - **Why a tool and not transcript parsing:** the API has no post-call extraction, and the tool gives clean fields the moment the outcome is known.
 - **Why the Vercel function:** Aethex does not follow redirects, and Apps Script always answers with one. The function also keeps strangers from writing to the Sheet.
 
