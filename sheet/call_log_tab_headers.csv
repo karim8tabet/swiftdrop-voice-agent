@@ -1,1 +1,1 @@
-ended_at,conversation_id,call_id,status,direction,duration_seconds,transcript
+ended_at,conversation_id,call_id,status,direction,duration_seconds,outcome_saved,transcript

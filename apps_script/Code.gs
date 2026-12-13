@@ -77,9 +77,21 @@ function saveCall(b) {
     status: b.status || '',
     direction: b.direction || '',
     duration_seconds: b.duration_seconds === undefined ? '' : b.duration_seconds,
+    outcome_saved: outcomeSaved(b.conversation_id) ? 'YES' : 'NO, review transcript',
     transcript: String(text).slice(0, 45000)
   });
   return { status: 'logged' };
+}
+
+/** Did the agent's log_rider_outcome tool save a Riders row for this call? */
+function outcomeSaved(conversationId) {
+  if (!conversationId) return false;
+  const sheet = getTab('Riders');
+  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  const col = headers.indexOf('conversation_id');
+  if (col === -1 || sheet.getLastRow() < 2) return false;
+  return sheet.getRange(2, col + 1, sheet.getLastRow() - 1, 1).getValues()
+    .some(function (r) { return String(r[0]) === String(conversationId); });
 }
 
 /** Aethex retries webhooks, so skip events we have already logged. */
