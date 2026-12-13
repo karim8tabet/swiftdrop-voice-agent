@@ -7,6 +7,7 @@
   "max_duration_seconds": 420,
   "silence_timeout_seconds": 20,
   "interruption_enabled": true,
+  "turn_eagerness": "eager",
   "end_call_enabled": true,
   "script_adherence": "medium",
   "focus_guardrail_enabled": true,

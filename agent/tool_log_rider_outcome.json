@@ -3,7 +3,7 @@
   "tool_type": "function",
   "description": "Save the outcome of this call to SwiftDrop's onboarding tracker. Call exactly once, near the end of every call, after the outcome is clear and before saying goodbye.",
   "http_method": "POST",
-  "timeout_seconds": 9,
+  "timeout_seconds": 20,
   "response_mode": "json",
   "parameters_schema": {
     "type": "object",
@@ -32,7 +32,12 @@
       },
       "inspection_slot": {
         "type": "string",
-        "enum": ["Monday 10 AM", "Wednesday 2 PM", "Friday 11 AM", "none"],
+        "enum": [
+          "Monday 10 AM",
+          "Wednesday 2 PM",
+          "Friday 11 AM",
+          "none"
+        ],
         "description": "The booked inspection session, or none."
       },
       "documents_missing": {
@@ -41,17 +46,29 @@
       },
       "documents_status": {
         "type": "string",
-        "enum": ["all_uploaded", "will_upload", "needs_help", "unknown"],
+        "enum": [
+          "all_uploaded",
+          "will_upload",
+          "needs_help",
+          "unknown"
+        ],
         "description": "Where the rider stands on uploading documents."
       },
       "plan_interest": {
         "type": "string",
-        "enum": ["Flex Pass", "Pro Fleet", "undecided"],
+        "enum": [
+          "Flex Pass",
+          "Pro Fleet",
+          "undecided"
+        ],
         "description": "Which plan the rider is leaning towards."
       },
       "preferred_language": {
         "type": "string",
-        "enum": ["English", "Pidgin"],
+        "enum": [
+          "English",
+          "Pidgin"
+        ],
         "description": "Language the rider was most comfortable in."
       },
       "questions_asked": {
