@@ -1,7 +1,7 @@
 {
   "name": "log_rider_outcome",
   "tool_type": "function",
-  "description": "Save the outcome of this call to SwiftDrop's onboarding tracker. Call exactly once, near the end of every call, after the outcome is clear and before saying goodbye.",
+  "description": "Save the outcome of this call to SwiftDrop's onboarding tracker. Call it as soon as the outcome is clear, before saying goodbye, on every call. Calling it again updates the same rider row, so call again if a detail such as a callback time changes.",
   "http_method": "POST",
   "timeout_seconds": 20,
   "response_mode": "json",
